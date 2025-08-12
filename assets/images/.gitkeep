@@ -1,0 +1,4 @@
+# This file ensures the assets/images directory is tracked by git
+# Place your screenshot files here:
+# - Light Mode.png
+# - Dark Mode.png

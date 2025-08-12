@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="AWSサービスの最新情報を1画面で確認できるWebアプリケーション">
+    <meta name="keywords" content="AWS, サービス, 最新情報, アップデート, GA, プレビュー">
+    <meta name="author" content="AWS Service Latest Update">
+    <title>AWS Service Latest Update</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="icon" type="image/x-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>☁️</text></svg>">
+</head>
+<body>
+    <!-- Header Section -->
+    <header class="header">
+        <div class="container">
+            <h1 class="header__title">
+                <span class="header__icon">☁️</span>
+                AWS Service Latest Update
+            </h1>
+            <div class="header-controls">
+                <div class="theme-selector">
+                    <label class="theme-option">
+                        <input type="radio" name="theme" value="light" checked>
+                        <span class="theme-label">☀️ ライト</span>
+                    </label>
+                    <label class="theme-option">
+                        <input type="radio" name="theme" value="dark">
+                        <span class="theme-label">🌙 ダーク</span>
+                    </label>
+                </div>
+                <div class="search-container">
+                    <input 
+                        type="text" 
+                        id="searchInput" 
+                        class="search-input" 
+                        placeholder="サービス名やキーワードで検索..."
+                        autocomplete="off"
+                    >
+                    <button id="searchButton" class="search-button" aria-label="検索">
+                        🔍
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main">
+        <div class="container">
+            <!-- Filter Panel -->
+            <aside class="filter-panel">
+                <h2 class="filter-panel__title">フィルタ</h2>
+                
+                <!-- Category Filter -->
+                <div class="filter-group">
+                    <h3 class="filter-group__title">カテゴリ</h3>
+                    <div class="filter-options">
+                        <label class="filter-option">
+                            <input type="checkbox" value="all" checked>
+                            <span>すべて</span>
+                        </label>
+                        <label class="filter-option">
+                            <input type="checkbox" value="ga">
+                            <span>製品GA</span>
+                        </label>
+                        <label class="filter-option">
+                            <input type="checkbox" value="preview">
+                            <span>プレビュー</span>
+                        </label>
+                        <label class="filter-option">
+                            <input type="checkbox" value="feature">
+                            <span>機能追加</span>
+                        </label>
+                        <label class="filter-option">
+                            <input type="checkbox" value="change">
+                            <span>機能変更</span>
+                        </label>
+                        <label class="filter-option">
+                            <input type="checkbox" value="blog">
+                            <span>ブログ</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Service Filter -->
+                <div class="filter-group">
+                    <h3 class="filter-group__title">サービス</h3>
+                    <select id="serviceFilter" class="filter-select">
+                        <option value="all">すべてのサービス</option>
+                    </select>
+                </div>
+
+                <!-- Year Filter -->
+                <div class="filter-group">
+                    <h3 class="filter-group__title">年</h3>
+                    <select id="yearFilter" class="filter-select">
+                        <option value="all">すべての年</option>
+                    </select>
+                </div>
+
+                <!-- Sort Options -->
+                <div class="filter-group">
+                    <h3 class="filter-group__title">並び順</h3>
+                    <select id="sortOptions" class="filter-select">
+                        <option value="date-desc">日付（新しい順）</option>
+                        <option value="date-asc">日付（古い順）</option>
+                        <option value="service-asc">サービス名（A-Z）</option>
+                        <option value="category-asc">カテゴリ順</option>
+                    </select>
+                </div>
+
+                <!-- Clear Filters -->
+                <button id="clearFilters" class="clear-filters-btn">
+                    フィルタをクリア
+                </button>
+            </aside>
+
+            <!-- Content Area -->
+            <section class="content-area">
+                <!-- Loading Indicator -->
+                <div id="loadingIndicator" class="loading-indicator">
+                    <div class="loading-spinner"></div>
+                    <p>AWS最新情報を取得中...</p>
+                </div>
+
+                <!-- Error Message -->
+                <div id="errorMessage" class="error-message" style="display: none;">
+                    <div class="error-icon">⚠️</div>
+                    <h3>データの取得に失敗しました</h3>
+                    <p id="errorText">ネットワーク接続を確認して、再試行してください。</p>
+                    <button id="retryButton" class="retry-button">再試行</button>
+                </div>
+
+                <!-- Results Info -->
+                <div id="resultsInfo" class="results-info" style="display: none;">
+                    <span id="resultsCount">0</span>件の更新情報が見つかりました
+                    <span id="lastUpdated" class="last-updated"></span>
+                </div>
+
+                <!-- Update Cards Container -->
+                <div id="updatesContainer" class="updates-container">
+                    <!-- Update cards will be dynamically inserted here -->
+                </div>
+
+                <!-- Load More Button -->
+                <div id="loadMoreContainer" class="load-more-container" style="display: none;">
+                    <button id="loadMoreButton" class="load-more-button">
+                        さらに読み込む
+                    </button>
+                </div>
+
+                <!-- No Results Message -->
+                <div id="noResults" class="no-results" style="display: none;">
+                    <div class="no-results-icon">🔍</div>
+                    <h3>検索結果が見つかりません</h3>
+                    <p>検索条件を変更して再度お試しください。</p>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p class="footer__text">
+                このアプリケーションはAWS公式のものではありません。
+                情報の正確性については、必ず
+                <a href="https://aws.amazon.com/" target="_blank" rel="noopener noreferrer">
+                    AWS公式サイト
+                </a>
+                で確認してください。
+            </p>
+            <p class="footer__copyright">
+                &copy; 2025 AWS Service Latest Update
+            </p>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="utils.js"></script>
+    <script src="storage.js"></script>
+    <script src="theme.js"></script>
+    <script src="mcp-client.js"></script>
+    <script src="data-fetcher.js"></script>
+    <script src="data-processor.js"></script>
+    <script src="ui-renderer.js"></script>
+    <script src="search.js"></script>
+    <script src="filter.js"></script>
+    <script src="sort.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
